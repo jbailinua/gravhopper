@@ -34,8 +34,8 @@ from matplotlib.animation import FuncAnimation
 
 # Check if any of pynbody, galpy, gala, and/or Agama are there. If so, import them.
 # Check if there is an ignore flag set
-try IGNORE_PYNBODY:
-    pass
+try:
+    IGNORE_PYNBODY
 except NameError:
     try:
         import pynbody as pyn
@@ -45,8 +45,8 @@ except NameError:
         USE_PYNBODY = False
         pass
 
-try IGNORE_GALPY:
-    pass
+try:
+    IGNORE_GALPY
 except NameError:
     try:
         import galpy.util
@@ -57,8 +57,8 @@ except NameError:
         USE_GALPY = False
         pass
 
-try IGNORE_GALA:
-    pass
+try:
+    IGNORE_GALA
 except NameError:
     try:
         import gala.potential
@@ -67,8 +67,8 @@ except NameError:
         USE_GALA = False
         pass
 
-try IGNORE_AGAMA:
-    pass
+try:
+    IGNORE_AGAMA
 except NameError:    
     try:
         import agama
