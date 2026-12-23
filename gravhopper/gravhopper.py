@@ -1547,10 +1547,10 @@ class IC(object):
         rng = np.random.default_rng(seed)
 
         # Hernquist_mass = totmass (r_cutoff + a)^2 / r_cutoff^2 = (cutoff + 1)^2 / cutoff^2
-        if (totmass and not Hernquist_mass):
+        if ((Hernquist_mass is None) and (totmass is not None)):
             Hernquist_mass = totmass * (cutoff + 1.0)**2 / cutoff**2
-        elif (Hernquist_mass and not totmass):
-            totmass = Hernquist_mass * cutoff**2 / (cutoff + 1.0**2
+        elif ((totmass is None) and (Hernquist_mass is not None)):
+            totmass = Hernquist_mass * cutoff**2 / (cutoff + 1.0)**2
         else:
             raise ICException('Hernquist requires exactly one of totmass or Hernquist_mass.')
      
@@ -1602,7 +1602,7 @@ class IC(object):
             max_possible_xi = inverse_Einterp(-potential[working])
             E_xi = rng.uniform(0.0, max_possible_xi, size=N_working)
             E_trial = Einterp(E_xi)
-            accept_probability = np.sqrt(1.0 + E_trial/potiential[working])
+            accept_probability = np.sqrt(1.0 + E_trial/potential[working])
             accept = rng.uniform(0.0, 1.0, size=N_working) <= accept_probability
             bindingE[working[accept]] = E_trial[accept]
             # Update mask
