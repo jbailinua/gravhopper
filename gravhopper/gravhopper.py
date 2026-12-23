@@ -37,6 +37,7 @@ try:
     import pynbody as pyn
 except (ImportError, ValueError, AttributeError) as e:
     USE_PYNBODY = False
+    pass
 else:
     from . import unitconverter
     USE_PYNBODY = True
@@ -48,18 +49,21 @@ try:
     USE_GALPY = True
 except (ImportError, ValueError, AttributeError) as e:
     USE_GALPY = False
+    pass
 
 try:
     import gala.potential
     USE_GALA = True
 except (ImportError, ValueError, AttributeError) as e:
     USE_GALA = False
+    pass
 
 try:
     import agama
     USE_AGAMA = True
 except (ImportError, ValueError, AttributeError) as e:
     USE_AGAMA = False
+    pass
 
 
 class GravHopperException(Exception):
