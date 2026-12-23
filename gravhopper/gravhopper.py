@@ -1369,7 +1369,7 @@ class IC(object):
         To create a truncated singular isothermal sphere with a total mass of 10:sup:`11` solar masses,
         a truncation radius of 100 kpc, sampled with 10,000 particles::
         
-            particles = IC.TSiS(N=10000, maxrad=100*u.kpc, totmass=1e11*u.Msun)
+            particles = IC.TSIS(N=10000, maxrad=100*u.kpc, totmass=1e11*u.Msun)
             
         """
 
