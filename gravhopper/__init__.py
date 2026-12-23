@@ -5,5 +5,5 @@ from . import jbgrav as grav
 
 try:
     from . import unitconverter
-except ImportError:
+except (ImportError, ValueError, AttributeError):
     pass
