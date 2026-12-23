@@ -33,36 +33,49 @@ from matplotlib.animation import FuncAnimation
 
 
 # Check if any of pynbody, galpy, gala, and/or Agama are there. If so, import them.
-try:
-    import pynbody as pyn
-    from . import unitconverter
-    USE_PYNBODY = True
-except ImportError:
-    USE_PYNBODY = False
+# Check if there is an ignore flag set
+try IGNORE_PYNBODY:
     pass
+except NameError:
+    try:
+        import pynbody as pyn
+        from . import unitconverter
+        USE_PYNBODY = True
+    except ImportError:
+        USE_PYNBODY = False
+        pass
 
-try:
-    import galpy.util
-    galpy.util.__config__.set('astropy', 'astropy-units', 'True')
-    import galpy.potential
-    USE_GALPY = True
-except ImportError:
-    USE_GALPY = False
+try IGNORE_GALPY:
     pass
+except NameError:
+    try:
+        import galpy.util
+        galpy.util.__config__.set('astropy', 'astropy-units', 'True')
+        import galpy.potential
+        USE_GALPY = True
+    except ImportError:
+        USE_GALPY = False
+        pass
 
-try:
-    import gala.potential
-    USE_GALA = True
-except ImportError:
-    USE_GALA = False
+try IGNORE_GALA:
     pass
-    
-try:
-    import agama
-    USE_AGAMA = True
-except ImportError:
-    USE_AGAMA = False
+except NameError:
+    try:
+        import gala.potential
+        USE_GALA = True
+    except ImportError:
+        USE_GALA = False
+        pass
+
+try IGNORE_AGAMA:
     pass
+except NameError:    
+    try:
+        import agama
+        USE_AGAMA = True
+    except ImportError:
+        USE_AGAMA = False
+        pass
 
 
 class GravHopperException(Exception):
