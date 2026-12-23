@@ -9,3 +9,4 @@ wheelhouse
 *.egg
 *.egg-info
 
+.DS_Store

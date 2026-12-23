@@ -1494,7 +1494,7 @@ class IC(object):
 
 
     @staticmethod
-    def Hernquist(N=None, a=None, totmass=None, cutoff=10., center_pos=None, center_vel=None, force_origin=True, seed=None):
+    def Hernquist(N=None, a=None, totmass=None, Hernquist_mass=None, cutoff=10., center_pos=None, center_vel=None, force_origin=True, seed=None):
         """Generate the initial conditions for an isotropic Hernquist model (Hernquist 1990).
         
         Parameters
@@ -1504,7 +1504,10 @@ class IC(object):
         a : astropy Quantity of dimension length
             Scale radius
         totmass : astropy Quantity of dimension mass
-            Total mass
+            Total mass inside cutoff. Exactly one of totmass and Hnerquist_mass must be given.
+        Hernquist_mass: astropy Quantity of dimension mass
+            Mass in the Hernquist formula (equivalent to total mass if cutoff were infinity).
+            Exactly one of totmass and Hernquist_mass must be given.
         cutoff : float
             Cut off the distribution at cutoff times the scale radius
         center_pos : 3 element array-like Quantity, optional
@@ -1542,6 +1545,14 @@ class IC(object):
         """
          
         rng = np.random.default_rng(seed)
+
+        # Hernquist_mass = totmass (r_cutoff + a)^2 / r_cutoff^2 = (cutoff + 1)^2 / cutoff^2
+        if (totmass and not Hernquist_mass):
+            Hernquist_mass = totmass * (cutoff + 1.0)**2 / cutoff**2
+        elif (Hernquist_mass and not totmass):
+            totmass = Hernquist_mass * cutoff**2 / (cutoff + 1.0**2
+        else:
+            raise ICException('Hernquist requires exactly one of totmass or Hernquist_mass.')
      
         # Based on equation 10 from Hernquist 1990, I get r/a = 1/(xi^(-1/2) - 1)
         # and xi = r^2 / (1 + r)^2     where r means r/a
@@ -1563,7 +1574,7 @@ class IC(object):
         def fE(E):
             return (np.sqrt(E)*(1-2.*E)*(8.*E*E - 8*E - 3.)/((1.-E)**2) + \
                 3.*np.arcsin(np.sqrt(E))/((1.-E)**(5./2)))/(8.*np.sqrt(2)*np.pi**3)
-        Eax = np.arange(0.0, 1.0, 0.002)
+        Eax = (1-np.logspace(-5,0,500))[::-1]  # Fine sampling near E=1
         cumulative_fE = [integrate.quad(fE, 0.0, Etop)[0] for Etop in Eax]
     
         # binding E must be greater than -potential
@@ -1571,20 +1582,34 @@ class IC(object):
         # check and make sure the top of the interpolation bound is okay, otherwise add an extra point
         most_bound_potential = np.max(-potential)
         if most_bound_potential > Eax.max():
-            np.append(Eax, most_bound_potential)
+            Eax.append(most_bound_potential)
             cumulative_fE.append(integrate.quad(fE, 0.0, most_bound_potential)[0])
         cumulative_fE = np.array(cumulative_fE)/np.max(cumulative_fE)
         # build interpolation functions
         Einterp = interp1d(cumulative_fE, Eax)
         inverse_Einterp = interp1d(Eax, cumulative_fE)
     
-        # instead of going from 0 to 1, go from 0 to max possible for that radius
-        # use inverse interpolation function to find maximum possible xi for a given radius
-        max_possible_xi = inverse_Einterp(-potential)
-        E_xi = rng.uniform(0.0, max_possible_xi, size=N)
-        bindingE = Einterp(E_xi)
+        # Sample energies for each particle. Reject at a rate corresponding to the inverse of
+        # phase space density dE = sqrt(1 - E/potential)
+        # Do this in loop, resampling energies until all particles pass
+        unacceptable_energy_mask = np.ones(N, dtype=bool)
+        bindingE = np.zeros(N)
+        while(np.any(unacceptable_energy_mask)):
+            working = np.where(unacceptable_energy_mask)[0]
+            N_working = len(working)
+            # instead of going from 0 to 1, go from 0 to max possible for that radius
+            # use inverse interpolation function to find maximum possible xi for a given radius
+            max_possible_xi = inverse_Einterp(-potential[working])
+            E_xi = rng.uniform(0.0, max_possible_xi, size=N_working)
+            E_trial = Einterp(E_xi)
+            accept_probability = np.sqrt(1.0 + E_trial/potiential[working])
+            accept = rng.uniform(0.0, 1.0, size=N_working) <= accept_probability
+            bindingE[working[accept]] = E_trial[accept]
+            # Update mask
+            unacceptable_energy_mask[working[accept]] = False
+            
         # convert to velocity in real units
-        energy_units = const.G * totmass / a
+        energy_units = const.G * Hernquist_mass / a
         # E = - 0.5 v^2 - Phi(r)
         # so v = sqrt(2 |E+Phi(r)|)
         velocity = np.sqrt(2. * (-(bindingE+potential))*energy_units).to(u.km/u.s)
