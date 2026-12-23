@@ -33,49 +33,33 @@ from matplotlib.animation import FuncAnimation
 
 
 # Check if any of pynbody, galpy, gala, and/or Agama are there. If so, import them.
-# Check if there is an ignore flag set
 try:
-    IGNORE_PYNBODY
-except NameError:
-    try:
-        import pynbody as pyn
-        from . import unitconverter
-        USE_PYNBODY = True
-    except ImportError:
-        USE_PYNBODY = False
-        pass
+    import pynbody as pyn
+except (ImportError, ValueError, AttributeError) as e:
+    USE_PYNBODY = False
+else:
+    from . import unitconverter
+    USE_PYNBODY = True
 
 try:
-    IGNORE_GALPY
-except NameError:
-    try:
-        import galpy.util
-        galpy.util.__config__.set('astropy', 'astropy-units', 'True')
-        import galpy.potential
-        USE_GALPY = True
-    except ImportError:
-        USE_GALPY = False
-        pass
+    import galpy.util
+    galpy.util.__config__.set('astropy', 'astropy-units', 'True')
+    import galpy.potential
+    USE_GALPY = True
+except (ImportError, ValueError, AttributeError) as e:
+    USE_GALPY = False
 
 try:
-    IGNORE_GALA
-except NameError:
-    try:
-        import gala.potential
-        USE_GALA = True
-    except ImportError:
-        USE_GALA = False
-        pass
+    import gala.potential
+    USE_GALA = True
+except (ImportError, ValueError, AttributeError) as e:
+    USE_GALA = False
 
 try:
-    IGNORE_AGAMA
-except NameError:    
-    try:
-        import agama
-        USE_AGAMA = True
-    except ImportError:
-        USE_AGAMA = False
-        pass
+    import agama
+    USE_AGAMA = True
+except (ImportError, ValueError, AttributeError) as e:
+    USE_AGAMA = False
 
 
 class GravHopperException(Exception):
